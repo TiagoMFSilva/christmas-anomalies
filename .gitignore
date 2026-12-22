@@ -9,15 +9,15 @@ wheels/
 # Virtual environments
 .venv
 
-# Climate data & outputs
-data/raw/*
-!data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
+# Datasets
+datasets/*
 figures/*
+
 !figures/.gitkeep
+
 *.nc
 *.zip
 *.grib
 *.grib2
+
 .ipynb_checkpoints/

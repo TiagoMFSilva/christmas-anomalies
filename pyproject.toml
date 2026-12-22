@@ -1,0 +1,23 @@
+[project]
+name = "promice-anomaly"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Tiago Silva", email = "silvatiago@ua.pt" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "geopandas>=1.2.1",
+    "ipykernel>=7.4.0",
+    "pandas>=3.1.2",
+    "pyarrow>=27.0.0",
+    "scipy>=1.18.1",
+]
+
+[project.scripts]
+promice-anomaly = "promice_anomaly:main"
+
+[build-system]
+requires = ["uv_build>=0.12.10,<0.13.0"]
+build-backend = "uv_build"
