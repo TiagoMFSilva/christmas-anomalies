@@ -3,9 +3,9 @@
 Generate holiday-themed climate postcards for any country in the world. Each card maps **December 2025 2-m air temperature anomalies** (relative to the **1991–2020** baseline) from **CRU TS v4.10** across a country's major cities: red ornaments for warmer-than-normal conditions, blue for cooler.
 
 <p align="center">
-  <img src="figures/climate_mistletoe_canada.png" width="30%" alt="Canada Climate Mistletoe" />
-  <img src="figures/climate_mistletoe_portugal.png" width="30%" alt="Portugal Climate Mistletoe" />
-  <img src="figures/climate_mistletoe_germany.png" width="30%" alt="Germany Climate Mistletoe" />
+  <img src="scripts/figures/climate_mistletoe_canada.png" width="30%" alt="Canada Climate Mistletoe" />
+  <img src="scripts/figures/climate_mistletoe_portugal.png" width="30%" alt="Portugal Climate Mistletoe" />
+  <img src="scripts/figures/climate_mistletoe_germany.png" width="30%" alt="Germany Climate Mistletoe" />
 </p>
 
 ---
