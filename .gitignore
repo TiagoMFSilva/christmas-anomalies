@@ -19,5 +19,8 @@ figures/*
 *.zip
 *.grib
 *.grib2
+*.png
+*.pdf
+*.txt
 
 .ipynb_checkpoints/
