@@ -16,6 +16,32 @@ def load_dec_anomaly(path: Path, clim_start: int = 1991, clim_end: int = 2020) -
         anom = (last_dec - dec_clim).transpose("lat", "lon").load()
     return anom, target_year
 
+def load_clim_anomaly(
+    path: Path,
+    clim_start: int = 1996,
+    clim_end: int = 2025,
+    base_start: int = 1961,
+    base_end: int = 1990,
+    months: tuple[int, ...] | None = None,
+    var: str = "tmp",
+) -> xr.DataArray:
+    """Return 2D (lat, lon) mean temperature anomaly between two climatology periods."""
+    with xr.open_dataset(path) as ds:
+        da = ds[var]
+        old_mask = (da["time"].dt.year >= base_start) & (da["time"].dt.year <= base_end)
+        new_mask = (da["time"].dt.year >= clim_start) & (da["time"].dt.year <= clim_end)
+
+        if months is not None:
+            month_mask = da["time"].dt.month.isin(list(months))
+            old_mask = old_mask & month_mask
+            new_mask = new_mask & month_mask
+
+        old_clim = da.sel(time=old_mask).mean(dim="time")
+        new_clim = da.sel(time=new_mask).mean(dim="time")
+
+        anom = (new_clim - old_clim).transpose("lat", "lon").load()
+    return anom
+
 # --- Spatial & Sampling Helpers ---
 def _to_xyz(lat_deg, lon_deg):
     lat_r, lon_r = np.deg2rad(lat_deg), np.deg2rad(lon_deg)

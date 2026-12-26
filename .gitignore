@@ -13,6 +13,7 @@ wheels/
 datasets/*
 
 !figures/.gitkeep
+frames_parallel/
 
 *.nc
 *.zip
