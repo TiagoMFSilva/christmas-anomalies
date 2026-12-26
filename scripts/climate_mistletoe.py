@@ -9,8 +9,7 @@ import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy.spatial import cKDTree
-import xarray as xr
+import interpolate_cru as interp
 #%%
 
 # --- Configuration ---
@@ -51,53 +50,6 @@ def load_cities(path: Path) -> pd.DataFrame:
         encoding="utf-8",
     )
     return df[df["feature_code"] != "PPLX"].reset_index(drop=True)
-
-
-def load_dec_anomaly(path: Path, clim_start: int = 1991, clim_end: int = 2020) -> tuple[xr.DataArray, int]:
-    with xr.open_dataset(path) as ds:
-        dec = ds["tmp"].sel(time=ds["time"].dt.month == 12)
-        clim_mask = (dec["time"].dt.year >= clim_start) & (dec["time"].dt.year <= clim_end)
-        dec_clim = dec.sel(time=clim_mask).mean(dim="time")
-        last_dec = dec.isel(time=-1)
-        target_year = int(last_dec["time"].dt.year.item())
-        anom = (last_dec - dec_clim).transpose("lat", "lon").load()
-    return anom, target_year
-
-
-# --- Spatial & Sampling Helpers ---
-def _to_xyz(lat_deg, lon_deg):
-    lat_r, lon_r = np.deg2rad(lat_deg), np.deg2rad(lon_deg)
-    return np.column_stack([
-        np.cos(lat_r) * np.cos(lon_r),
-        np.cos(lat_r) * np.sin(lon_r),
-        np.sin(lat_r),
-    ])
-
-
-class CruSampler:
-    """Bilinearly samples a 2D CRU field with a prebuilt nearest-land-cell fallback."""
-
-    def __init__(self, anom_da: xr.DataArray):
-        self.da = anom_da
-        grid = anom_da.values
-        lon2d, lat2d = np.meshgrid(anom_da["lon"].values, anom_da["lat"].values)
-        valid = ~np.isnan(grid)
-        self._valid_vals = grid[valid]
-        self._tree = cKDTree(_to_xyz(lat2d[valid], lon2d[valid]))
-
-    def sample(self, pts_df: pd.DataFrame) -> np.ndarray:
-        lats = pts_df["lat"].to_numpy()
-        lons = pts_df["lon"].to_numpy()
-        vals = self.da.interp(
-            lat=xr.DataArray(lats, dims="city"),
-            lon=xr.DataArray(lons, dims="city"),
-        ).to_numpy()
-
-        missing = np.isnan(vals)
-        if missing.any():
-            _, idx = self._tree.query(_to_xyz(lats[missing], lons[missing]))
-            vals[missing] = self._valid_vals[idx]
-        return vals
 
 def _extract_iso_a2(geom_country: gpd.GeoDataFrame) -> str | None:
     """Return a valid 2-letter ISO code if present in the shapefile, else None."""
@@ -265,7 +217,7 @@ def plot_climate_mistletoe(
     country_name: str,
     countries: gpd.GeoDataFrame,
     cities_df: pd.DataFrame,
-    sampler: CruSampler,
+    sampler: interp.CruSampler,
     target_year: int = 2025,
     top_n: int = 20,
     out_file: Path | str | None = None,
@@ -399,7 +351,7 @@ def plot_climate_mistletoe(
 
     ax.text(1., .7, 'Chart: Tiago Silva',
             rotation=90, color=COOL_COLOR,
-            weight='bold',
+            weight='bold', alpha=.5,
             transform=ax.transAxes,)
 
     if out_file is None:
@@ -420,9 +372,9 @@ def plot_climate_mistletoe(
 if __name__ == "__main__":
     cities = load_cities(DATA_DIR / "cities15000.txt")
     countries = gpd.read_file(DATA_DIR / "countries_10m.shp")
-    dec_anom, target_year = load_dec_anomaly(DATA_DIR / "cru_ts4.10.1901.2025.tmp.dat.nc")
-    sampler = CruSampler(dec_anom)
+    dec_anom, target_year = interp.load_dec_anomaly(DATA_DIR / "cru_ts4.10.1901.2025.tmp.dat.nc")
+    sampler = interp.CruSampler(dec_anom)
 
-    for country in ["Canada", "Portugal", "Germany", "Austria", "Mexico", "People's Republic of China", 'Brazil', 'India', 'Japan', 'Italy', 'Denmark', 'Netherlands', 'Vietnam', 'United Kingdom', 'Ireland', 'New Zealand', 'Australia', 'Nepal', 'Belgium', 'Slovenia', 'Norway', 'France']:
+    for country in ["Canada", "Portugal", "Germany", "Austria", "Mexico", "People's Republic of China", 'Greece', 'India', 'Japan', 'Italy', 'Denmark', 'Netherlands', 'Vietnam', 'United Kingdom', 'Ireland', 'New Zealand', 'Australia', 'Nepal', 'Belgium', 'Slovenia', 'Norway', 'France', 'Serbia', 'Switzerland', 'Spain', 'Bangladesh']:
         plot_climate_mistletoe(country, countries, cities, sampler, target_year=target_year)
 # %%

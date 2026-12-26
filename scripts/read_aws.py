@@ -1,7 +1,7 @@
 #%%
 from pathlib import Path
 import pandas as pd
-import interpolation as interp
+import scripts.interpolation_promice as interp
 import read_data as rd
 #%%
 
